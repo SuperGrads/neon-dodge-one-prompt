@@ -1,0 +1,8 @@
+.env
+*keypair*.json
+out/
+*.mp4
+*.webm
+*.ttf
+transcripts*.tar.gz
+node_modules/

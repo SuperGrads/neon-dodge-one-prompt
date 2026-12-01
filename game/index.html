@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Dodge</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0618; color: #f5f0ff; font: 16px system-ui, sans-serif; }
+  body { display: grid; place-items: center; }
+  canvas { background: #120a26; border: 2px solid #7a3cff; border-radius: 10px; box-shadow: 0 0 40px #7a3cff66;
+           max-height: 92vh; max-width: 96vw; touch-action: none; }
+  p { margin: 8px 0 0; opacity: .7; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="c" width="360" height="640" aria-label="Neon Dodge game"></canvas>
+  <p>Arrow keys or A/D to move. Tap left or right half on a phone. Space or tap to restart.</p>
+</main>
+<script type="module">
+import { W, H, PLAYER, newGame, step } from './logic.js';
+import { draw } from './draw.js';
+
+const ctx = document.getElementById('c').getContext('2d');
+let game = newGame(Date.now() & 0xffff);
+let dir = 0;
+const keys = new Set();
+
+addEventListener('keydown', (e) => {
+  keys.add(e.key);
+  if ((e.key === ' ' || e.key === 'Enter') && game.over) game = newGame(Date.now() & 0xffff);
+});
+addEventListener('keyup', (e) => keys.delete(e.key));
+ctx.canvas.addEventListener('pointerdown', (e) => {
+  if (game.over) { game = newGame(Date.now() & 0xffff); return; }
+  const r = ctx.canvas.getBoundingClientRect();
+  dir = e.clientX - r.left < r.width / 2 ? -1 : 1;
+});
+addEventListener('pointerup', () => { dir = 0; });
+
+function input() {
+  const left = keys.has('ArrowLeft') || keys.has('a');
+  const right = keys.has('ArrowRight') || keys.has('d');
+  return left === right ? dir : left ? -1 : 1;
+}
+
+function frame() {
+  step(game, input());
+  draw(ctx, game, { W, H, PLAYER });
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
